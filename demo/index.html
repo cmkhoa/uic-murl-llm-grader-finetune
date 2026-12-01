@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A showcase of an LLM-assisted integration grading research project." />
+    <title>Integration grading — Math Undergrad Research Lab</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#home">Skip to the showcase</a>
+    <header class="site-header">
+      <a class="wordmark" href="#home" aria-label="Math Undergrad Research Lab home">
+        <span class="wordmark-mark" aria-hidden="true">∫</span>
+        <span>MURL</span>
+      </a>
+      <nav class="header-links" aria-label="Project links">
+        <a class="text-link" href="https://github.com/cmkhoa/uic-murl-llm-grader-finetune">Repo <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="../reports/MURL-v0.8-final-scientific-report.pdf">Report <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <nav class="page-nav" aria-label="Showcase pages">
+        <a href="#home" data-page-link="home" aria-current="page">Showcase</a>
+        <a href="#results" data-page-link="results">Results</a>
+        <a href="#method" data-page-link="method">How it works</a>
+        <a href="#limitations" data-page-link="limitations">Limitations</a>
+      </nav>
+
+      <section class="demo-section page" id="home" aria-labelledby="demo-title">
+        <div class="section-intro">
+          <div>
+            <p class="eyebrow">Integration grading</p>
+            <h2 id="demo-title">Model comparison</h2>
+          </div>
+          <p>Compare archived model and recipe outputs on a validation example.</p>
+        </div>
+
+        <div class="example-input">
+          <p class="eyebrow">Validation example · improper integral</p>
+          <h3>Evaluate ∫₁^∞ dx/x², or show that it diverges.</h3>
+          <ol><li>lim(b→∞) [−1/x]₁^b = lim(b→∞)(−1/b − 1).</li><li>= −1, so the integral converges to −1.</li></ol>
+        </div>
+        <div class="comparison">
+          <article class="comparison-column">
+            <h3>Expected output</h3>
+            <pre class="json-output"><code>{
+  "overall_correctness": "incorrect",
+  "first_error_step": 1,
+  "error_taxonomy": "bounds",
+  "evidence": null,
+  "grader_feedback": "Evaluating -1/x at the lower limit gives -1/1 = -1, and subtracting it gives +1: -1/b - (-1) = -1/b + 1.",
+  "confidence": null
+}</code></pre>
+          </article>
+          <article class="comparison-column model-column">
+            <div class="model-header">
+            <h3>Model output</h3>
+            <div class="model-tabs" role="tablist" aria-label="Models">
+              <button role="tab" id="model-base" aria-selected="true" aria-controls="model-panel" data-model="base">Qwen3 base</button>
+              <button role="tab" id="model-q05" aria-selected="false" aria-controls="model-panel" data-model="q05" tabindex="-1">Qwen3 v0.5</button>
+              <button role="tab" id="model-v6" aria-selected="false" aria-controls="model-panel" data-model="v6" tabindex="-1">Qwen3 v0.6</button>
+              <button role="tab" id="model-q07" aria-selected="false" aria-controls="model-panel" data-model="q07" tabindex="-1">Qwen3 v0.7</button>
+              <button role="tab" id="model-pbase" aria-selected="false" aria-controls="model-panel" data-model="pbase" tabindex="-1">Phi base</button>
+              <button role="tab" id="model-p05" aria-selected="false" aria-controls="model-panel" data-model="p05" tabindex="-1">Phi v0.5</button>
+              <button role="tab" id="model-p06" aria-selected="false" aria-controls="model-panel" data-model="p06" tabindex="-1">Phi v0.6</button>
+              <button role="tab" id="model-phi" aria-selected="false" aria-controls="model-panel" data-model="phi" tabindex="-1">Phi v0.7</button>
+            </div>
+            </div>
+            <div id="model-panel" role="tabpanel" aria-labelledby="model-base" tabindex="0" aria-live="polite"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="results page" id="results" aria-labelledby="results-title" hidden>
+        <div class="results-heading">
+          <h2 id="results-title">Held-out test results</h2>
+          <p class="results-explanation">Qwen3-4B v0.6 was selected using the validation set, then evaluated once on 47 held-out integration solutions. The test measured whether its grading decisions, error categories, and first-error locations matched the benchmark labels.</p>
+          <p class="results-note">Several error categories had few examples, and four responses contained material feedback errors. The feedback review was AI-assisted, without independent human sign-off.</p>
+        </div>
+        <div class="metrics" aria-label="Held-out results">
+          <article><strong>47/47</strong><span>valid structured outputs</span></article>
+          <article><strong>39/47</strong><span>correct overall grades</span></article>
+          <article><strong>24/26</strong><span>first-error locations correct</span></article>
+          <article><strong>0.704</strong><span>taxonomy macro-F1</span></article>
+          <article><strong>43/47</strong><span>feedback responses met review threshold</span></article>
+        </div>
+      </section>
+
+      <section class="method page" id="method" aria-labelledby="method-title" hidden>
+        <div class="section-intro">
+          <div>
+            <h2 id="method-title">How it works</h2>
+          </div>
+          <p>This project grades a written solution against a reference solution.</p>
+        </div>
+        <ol class="method-flow">
+          <li><span>01</span><b>Input</b><p>Problem, reference solution, and student steps.</p></li>
+          <li><span>02</span><b>Model output</b><p>Correctness, first error, error type, evidence, feedback, and confidence.</p></li>
+          <li><span>03</span><b>Review</b><p>Validate the output format and compare it with benchmark labels.</p></li>
+        </ol>
+        <div class="references"><h3>Experiment records</h3><p><a href="https://github.com/cmkhoa/uic-murl-llm-grader-finetune/blob/main/reports/v0.8-final-cross-family-report.md">Validation report and recipe comparison</a> · <a href="https://github.com/cmkhoa/uic-murl-llm-grader-finetune/blob/main/reports/v0.8-final-handoff.md">Final handoff</a> · <a href="https://github.com/cmkhoa/uic-murl-llm-grader-finetune/blob/main/prompts/v0.2-sft-system.md">Cross-family system prompt</a> · <a href="https://github.com/cmkhoa/uic-murl-llm-grader-finetune/blob/main/prompts/v0.1-zero-shot.md">Zero-shot prompt</a> · <a href="https://github.com/cmkhoa/uic-murl-llm-grader-finetune/blob/main/prompts/v0.1-few-shot.md">Few-shot prompt</a></p><p>v0.5: standard fine-tuning · v0.6: hierarchical multi-task · v0.7: two-stage diagnosis</p></div>
+      </section>
+
+      <section class="boundary page" id="limitations" aria-labelledby="boundary-title" hidden>
+        <div>
+          <h2 id="boundary-title">Limitations</h2>
+        </div>
+        <p>This project is a research prototype for instructor review. It has not been evaluated on real student submissions, handwriting, or OCR. Classroom use requires further evaluation, faculty-reviewed labels, and privacy controls.</p>
+      </section>
+    </main>
+
+  </body>
+</html>
